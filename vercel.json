@@ -3,7 +3,17 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "site",
-  "redirects": [
-    { "source": "/projects", "destination": "/#work", "permanent": false }
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/Varuna-Nikam-Resume.pdf",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }
