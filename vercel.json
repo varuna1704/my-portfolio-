@@ -1,5 +1,9 @@
 {
-  "rewrites": [
-    { "source": "/:path((?!.*\\.).*)", "destination": "/" }
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "redirects": [
+    { "source": "/projects", "destination": "/#work", "permanent": false }
   ]
 }
