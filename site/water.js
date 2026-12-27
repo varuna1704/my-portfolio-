@@ -88,9 +88,8 @@ function Water(box, level) {
       if (img) {
         if (!img.complete || !img.naturalWidth) continue;
         x.save(); x.beginPath(); x.moveTo(l, y + r.height); x.lineTo(l, y + r.width / 2);
-        x.arc(l + r.width / 2, y + r.width / 2, r.width / 2, Math.PI, 0); x.lineTo(l + r.width, y + r.height); x.clip();
-        const k = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
-        x.drawImage(img, l + (r.width - w) * .5, y + (r.height - h) * .2, w, h); x.restore();
+        x.arc(l + r.width / 2, y + r.width / 2, r.width / 2, Math.PI, 0); x.lineTo(l + r.width, y + r.height); x.fillStyle = '#c4d8e4'; x.fill(); x.restore();
+        const p = img.getBoundingClientRect(); x.drawImage(img, p.left - b.left, p.top - b.top, p.width, p.height);
       } else {
         const s = getComputedStyle(el), size = parseFloat(s.fontSize);
         x.font = `${size}px ${s.fontFamily}`; x.fillStyle = s.color; if ('letterSpacing' in x) x.letterSpacing = s.letterSpacing;
