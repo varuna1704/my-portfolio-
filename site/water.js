@@ -73,14 +73,15 @@ function Water(box, level) {
   const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
 
   /* Paint a flat copy of the scene for the water to mirror. */
-  const paint = () => {
+  const paint = quick => {
+    quick = quick === true;
     const b = box.getBoundingClientRect();
     W = b.width; H = b.height; dpr = Math.min(devicePixelRatio || 1, 1.5);
     if (!W || !H) return;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
-    const x = c.getContext('2d'); x.scale(dpr, dpr);
+    if (!quick) { canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); }
+    const q = quick || box.querySelector('.live') ? .6 : 1; /* the turning figure is mirrored at a lighter size */
+    const c = document.createElement('canvas'); c.width = Math.round(canvas.width * q); c.height = Math.round(canvas.height * q);
+    const x = c.getContext('2d'); x.scale(dpr * q, dpr * q);
     const sky = x.createLinearGradient(0, 0, 0, H * .74); sky.addColorStop(0, '#f7fbfb'); sky.addColorStop(1, '#cfe2e1');
     x.fillStyle = sky; x.fillRect(0, 0, W, H);
     for (const el of box.querySelectorAll('[data-mirror]')) {
@@ -89,7 +90,7 @@ function Water(box, level) {
         if (!img.complete || !img.naturalWidth) continue;
         x.save(); x.beginPath(); x.moveTo(l, y + r.height); x.lineTo(l, y + r.width / 2);
         x.arc(l + r.width / 2, y + r.width / 2, r.width / 2, Math.PI, 0); x.lineTo(l + r.width, y + r.height); x.fillStyle = '#c4d8e4'; x.fill(); x.restore();
-        const p = img.getBoundingClientRect(); x.drawImage(img, p.left - b.left, p.top - b.top, p.width, p.height);
+        const live = el.classList.contains('live') && el.querySelector('.turn'), pic = live || img, p = pic.getBoundingClientRect(); x.drawImage(pic, p.left - b.left, p.top - b.top, p.width, p.height);
       } else {
         const s = getComputedStyle(el), size = parseFloat(s.fontSize);
         x.font = `${size}px ${s.fontFamily}`; x.fillStyle = s.color; if ('letterSpacing' in x) x.letterSpacing = s.letterSpacing;
@@ -98,8 +99,9 @@ function Water(box, level) {
       }
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
-    draw();
+    if (!quick) draw();
   };
+  box.addEventListener('turned', () => paint(true));
   const draw = () => {
     const t = now(); state = level(calm.matches ? 1e9 : t); place();
     gl.uniform2f(at.R, canvas.width, canvas.height); gl.uniform1f(at.L, state.y * canvas.height);

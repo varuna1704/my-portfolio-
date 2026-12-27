@@ -52,7 +52,8 @@
   const uT = gl.getUniformLocation(prog, 'T'), uV = gl.getUniformLocation(prog, 'V');
 
   let count = 0, seen = false, frame = 0, before = 0, touched = -1e9, born = 0, spin = 0, hold = null, home = null;
-  let aim = [0, 0], now = [0, 0];
+  let aim = [0, 0], now = [0, 0], rest = 0, shown = 9, painted = 0;
+  const scene = arch.closest('.scene');
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v)), TURN = Math.PI * 2;
   const look = (x, y) => { aim = [clamp(x) * .62, clamp(y) * .12]; touched = performance.now(); };
   /* The canvas shows 1632 by 1440 photo pixels, centred on the figure. */
@@ -65,6 +66,7 @@
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform2f(uT, now[0], now[1]); gl.uniform2f(uV, HALF, SHIFT);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    const t = performance.now(); if (scene && Math.abs(now[0] - shown) > .035 && t - painted > 90) { shown = now[0]; painted = t; scene.dispatchEvent(new Event('turned')); }
     const s = Math.sin(now[0]); arch.style.setProperty('--sx', (-s * 9).toFixed(2) + '%'); arch.style.setProperty('--sy', (2 + now[1] * 12).toFixed(2) + '%');
   };
   const HALF = 816, SHIFT = 0;
@@ -72,7 +74,8 @@
     frame = 0; if (!seen || document.hidden || calm.matches) return;
     const dt = Math.min(.05, (t - before) / 1000 || .016); before = t; born += dt;
     if (hold) { /* the finger or mouse has it */ }
-    else if (Math.abs(spin) > .15) { now[0] += spin * dt; spin *= Math.exp(-dt * 2.2); touched = performance.now(); }
+    else if (Math.abs(spin) > .15) { now[0] += spin * dt; spin *= Math.exp(-dt * 2.2); touched = performance.now(); rest = touched + 2600; }
+    else if (performance.now() < rest) { /* stay where it was left */ }
     else {
       const own = performance.now() - touched > 2600;
       const to = own ? [Math.sin((born - 3.4) / 1.9) * .55, Math.sin(born / 2.7) * .04] : aim, k = 1 - Math.exp(-dt * (own ? 1.8 : 5));
@@ -101,12 +104,14 @@
       if (hold) {
         const t = performance.now(), dx = (e.clientX - hold.x) / arch.clientWidth * 3.4; now[0] += dx; now[1] = clamp(now[1] + (e.clientY - hold.y) / arch.clientHeight * (e.pointerType === 'touch' ? 0 : .8), -.2, .2);
         spin = spin * .6 + dx / Math.max(.008, (t - hold.t) / 1000) * .4; hold = { x: e.clientX, y: e.clientY, t };
-      } else if (seen && e.pointerType !== 'touch' && born > 3.4) {
+      } else if (seen && e.pointerType !== 'touch' && born > 3.4 && performance.now() > rest) {
         const b = arch.getBoundingClientRect(); look((e.clientX - b.left - b.width / 2) / (innerWidth * .45), (e.clientY - b.top - b.height * .35) / (innerHeight * .6));
       }
     }, { passive: true });
-    arch.addEventListener('pointerdown', e => { hold = { x: e.clientX, y: e.clientY, t: performance.now() }; spin = 0; born = Math.max(born, 3.4); arch.classList.add('held'); if (e.pointerType !== 'touch') e.preventDefault(); });
-    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (!hold) return; if (performance.now() - hold.t > 90) spin = 0; spin = clamp(spin, -9, 9); aim = [now[0], 0]; hold = null; touched = performance.now(); arch.classList.remove('held'); });
+    arch.addEventListener('pointerdown', e => { hold = { x: e.clientX, y: e.clientY, t: performance.now() }; spin = 0; born = Math.max(born, 3.4); arch.classList.add('held'); try { arch.setPointerCapture(e.pointerId); } catch {} });
+    arch.addEventListener('mousedown', e => e.preventDefault()); /* no text selection while turning */
+    arch.addEventListener('dragstart', e => e.preventDefault());
+    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (!hold) return; if (performance.now() - hold.t > 90) spin = 0; spin = clamp(spin, -9, 9); aim = [now[0], 0]; hold = null; touched = performance.now(); rest = touched + 2600; arch.classList.remove('held'); });
     if ('DeviceOrientationEvent' in window && !DeviceOrientationEvent.requestPermission && matchMedia('(pointer: coarse)').matches) addEventListener('deviceorientation', e => {
       if (e.gamma === null || hold || born < 3.4) return;
       if (!home) home = [e.gamma, e.beta];
