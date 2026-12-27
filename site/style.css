@@ -200,3 +200,21 @@ dialog .acts{--fill:var(--deep);--over:#fff;margin-bottom:38px}
 }
 @media(max-height:640px){.scene .below p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.hero{height:100vh;height:100svh}}
+
+/* project pages */
+.sub .bar-top{background:var(--deep);color:#fff}
+.sub .bar-top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px;padding-block:14px}
+.sub .bar-top a{text-decoration:none;padding:10px 0}.sub .bar-top .name{font:26px/1 var(--display)}
+.sub .bar-top nav{display:flex;gap:26px;font-weight:500}
+.sub .crumb{padding-top:34px;color:var(--soft)}
+.sub h1{font-size:clamp(38px,6vw,82px);letter-spacing:-.02em;margin:22px 0 20px;max-width:14em}
+.sub .intro{font-size:clamp(18px,1.6vw,22px);line-height:1.55;max-width:38em}
+.sub .hero-pic{width:100%;border-radius:6px;margin:44px 0 0;border:1px solid var(--line)}
+.sub section{padding-top:64px}.sub section h2{font-size:clamp(28px,3.2vw,44px);margin-bottom:20px}
+.sub section p,.sub section ul{max-width:42em}.sub section p+p,.sub section ul+p{margin-top:16px}
+.sub section li{padding:12px 0;border-top:1px solid var(--line)}
+.sub .acts{margin-top:30px;--fill:var(--deep);--over:#fff}
+.sub .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:44px}
+.sub .duo img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:6px;margin-bottom:20px}.sub .duo h3{font-size:30px;margin-bottom:10px}
+.sub .list a.t{font:clamp(24px,2.6vw,34px)/1.2 var(--display)}.sub .list li{padding:26px 0;max-width:none}.sub .list ul{max-width:none}.sub .list p{margin-top:8px}
+.sub .end{margin-top:96px;background:var(--mist);padding-block:56px}.sub .end h2{font-size:clamp(28px,3.4vw,46px)}

@@ -94,7 +94,8 @@
   const dlg = $('dialog'), body = $('dialog .in');
   const li = a => a.map(x => `<li>${x}</li>`).join('');
   document.addEventListener('click', e => {
-    const o = e.target.closest('[data-open]'); if (!o) return;
+    const o = e.target.closest('[data-open]'); if (!o || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
     const id = o.dataset.open, p = info[id], card = $(`article[data-id=${id}]`), pic = card.querySelector('img');
     body.innerHTML = `<h2 id="d-title">${card.querySelector('h3').textContent}</h2><p class="kind">${card.querySelector('.kind').textContent}</p>
       <img src="${id}.webp" width="1360" height="742" alt="${pic.alt}">
