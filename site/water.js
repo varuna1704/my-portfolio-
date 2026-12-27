@@ -85,7 +85,7 @@ function Water(box, level) {
     const sky = x.createLinearGradient(0, 0, 0, H * .74); sky.addColorStop(0, '#f7fbfb'); sky.addColorStop(1, '#cfe2e1');
     x.fillStyle = sky; x.fillRect(0, 0, W, H);
     for (const el of box.querySelectorAll('[data-mirror]')) {
-      const r = el.getBoundingClientRect(), l = r.left - b.left, y = r.top - b.top, img = el.querySelector('img');
+      const r = el.getBoundingClientRect(), l = r.left - b.left, y = r.top - b.top, img = el.querySelector('.second .two') || el.querySelector('img');
       if (img) {
         if (!img.complete || !img.naturalWidth) continue;
         x.save(); x.beginPath(); x.moveTo(l, y + r.height); x.lineTo(l, y + r.width / 2);

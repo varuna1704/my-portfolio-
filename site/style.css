@@ -53,10 +53,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene .arch .turn{inset:auto;left:-31.4%;bottom:-17.14%;width:171.2%;height:auto;aspect-ratio:1632/1740}
 .turn{pointer-events:none;opacity:0}
 .arch.live .turn{opacity:1}
-.arch.shown .turn{transition:opacity .35s .12s}
+.shade.other{background-image:url(varuna-two-shade.webp);opacity:0}
+.arch.second .shade{opacity:0}
+.arch.second .shade.other{opacity:.34}
+.me.two{opacity:0}
+.arch.second .me{opacity:0}
+.arch.second .me.two{opacity:1}
+.arch{cursor:pointer}
+.arch.shown:not(.live) .turn{transition:opacity .35s .12s}
 /* the photo waits for its cubes; if they never come it appears by itself */
 .js .arch:not(.shown) .me{opacity:0;animation:late 0s 7s forwards}
-.arch.live .me{animation:none!important}
+.arch.live .me{visibility:hidden;animation:none!important}
 .js .arch:not(.shown) .shade{opacity:0}
 @keyframes late{to{opacity:1}}
 .water,.scene canvas,.shore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
