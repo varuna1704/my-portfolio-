@@ -40,20 +40,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 /* hero */
-.hero{height:200vh;height:200svh;position:relative}
+.hero{height:160vh;height:160svh;position:relative}
 .scene{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#f7fbfb,#cfe2e1 74%)}
 .scene .above{position:absolute;inset:0 0 calc(100% - var(--base));--w:min(100vw,1280px)}
 .scene .above .wrap{height:100%;position:relative}
-.scene h1{position:absolute;z-index:1;left:clamp(20px,4.5vw,64px);bottom:-.13em;font-size:clamp(64px,13.4vw,206px);line-height:.88;letter-spacing:-.035em;color:var(--deep)}
+.scene h1{position:absolute;z-index:1;left:clamp(20px,4.5vw,64px);bottom:-.13em;font-size:clamp(64px,min(11.2vw,23svh),176px);line-height:.88;letter-spacing:-.035em;color:var(--deep)}
 .scene h1 span{display:block}
+.scene h1 em{display:block;font-style:normal;font-size:.385em;line-height:1.1;letter-spacing:-.02em;margin:0 0 .3em .06em;color:#17595d;white-space:nowrap}
 .arch{position:absolute;right:clamp(20px,4.5vw,64px);bottom:0;height:min(77%,590px,52vw);aspect-ratio:.86;opacity:var(--pic,1)}
 .niche{position:absolute;inset:0;border-radius:50vw 50vw 0 0;overflow:hidden;background:linear-gradient(160deg,#dbe8f0,#b3cddb)}
 .shade,.me{position:absolute;left:-3.5%;bottom:-6.5%;width:107%;height:auto;aspect-ratio:1020/1310;max-width:none}
-.shade{background:url(varuna-shade.webp) center/100% 100%;opacity:.34;transform:translate(3%,2%) scale(1.03);transition:opacity .9s}
+.shade{background:url(varuna-two-shade.webp) center/100% 100%;opacity:.34;transform:translate(3%,2%) scale(1.03);transition:opacity .9s}
 .scene .arch .turn{inset:auto;left:-31.4%;bottom:-17.14%;width:171.2%;height:auto;aspect-ratio:1632/1740}
 .turn{pointer-events:none;opacity:0}
 .arch.live .turn{opacity:1}
-.shade.other{background-image:url(varuna-two-shade.webp);opacity:0}
+.shade.other{background-image:url(varuna-shade.webp);opacity:0}
 .arch.second .shade{opacity:0}
 .arch.second .shade.other{opacity:.34}
 .me.two{opacity:0}
@@ -68,6 +69,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes late{to{opacity:1}}
 .water,.scene canvas,.shore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .water{top:var(--level,70%);height:auto;margin-top:4px;background:linear-gradient(#2c7476,var(--deep) 60%)}
+.scene .water::after{content:'';position:absolute;inset:0;background:var(--deep);opacity:var(--dim,0)}
+.scene h1 em{opacity:var(--role,1)}
 .scene .below{background:linear-gradient(#0b3b4100,#0b3b41a6 42%);position:absolute;inset:var(--base) 0 0;color:#fff;display:flex;align-items:flex-end;padding-bottom:clamp(22px,5.5vh,56px);opacity:var(--fade,1)}
 .scene .below .wrap{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 48px}
 .scene .below p{max-width:35em;font-size:clamp(17px,1.45vw,21px);line-height:1.5;text-shadow:0 0 18px #0b3b41}
@@ -75,7 +78,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 
 /* work */
-.work{background:var(--deep);color:#fff;position:relative}
+/* the work section comes up as the water closes, so no empty screen in between */
+.work{background:var(--deep);color:#fff;position:relative;z-index:1;margin-top:-60vh;margin-top:-60svh}
 .stage>.wrap>h2{padding-top:110px}
 .work article{display:grid;gap:26px;padding-block:44px}
 .work .shot{border-radius:6px;overflow:hidden;background:var(--deeper)}
@@ -209,15 +213,15 @@ dialog .acts{--fill:var(--deep);--over:#fff;margin-bottom:38px}
 @media(max-width:700px){
  .top .mark{font-size:24px}.top .mark i{display:none}.top nav{gap:16px;font-size:15px}.top .wrap{height:66px}
   .scene{--base:65%}
- .scene h1{font-size:min(20vw,12svh);bottom:auto;top:78px}
- .arch{height:min(calc(100% - 178px - min(17.6vw,10.6svh)),88vw);right:20px}
+ .scene h1{font-size:min(18.5vw,11svh);bottom:auto;top:78px}
+ .arch{height:min(calc(100% - 172px - min(23vw,13.6svh)),88vw);right:20px}
  .scene .below .btn{min-height:46px;padding:0 20px}
  .job,.know dl div{grid-template-columns:minmax(0,1fr)}
  .more li{grid-template-columns:minmax(0,1fr)}
  .more{padding-bottom:80px}
 }
 @media(max-height:640px){.scene .below p{font-size:16px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.hero{height:100vh;height:100svh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.hero{height:100vh;height:100svh}.work{margin-top:0}}
 
 /* project pages */
 .sub .bar-top{background:var(--deep);color:#fff}

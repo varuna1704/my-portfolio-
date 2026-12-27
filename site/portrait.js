@@ -1,6 +1,5 @@
 /* The portrait is made of small cubes. They rise out of the water and become the photo,
-   part around the pointer, and every few seconds rearrange into a second photo and back.
-   Clicking changes the photo straight away. Without WebGL, or when the visitor prefers
+   and part around the pointer. Clicking rearranges them into a second photo and back. Without WebGL, or when the visitor prefers
    less motion, the first photo is simply there. */
 (() => {
   const arch = document.querySelector('.arch'), one = arch && arch.querySelector('.me'), scene = arch && arch.closest('.scene');
@@ -12,7 +11,7 @@
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) return show();
 
-  const PW = 1020, PH = 1310, S = 22, COLS = Math.ceil(PW / S), ROWS = Math.ceil(PH / S), INTRO = 3.1, SWAP = 2.2, STAY = 7;
+  const PW = 1020, PH = 1310, S = 22, COLS = Math.ceil(PW / S), ROWS = Math.ceil(PH / S), INTRO = 3.1, SWAP = 2.2;
   const vert = `#version 300 es
   layout(location=0) in vec3 a;layout(location=1) in vec3 n;layout(location=2) in vec4 h;layout(location=3) in vec4 r;layout(location=4) in vec4 k;layout(location=5) in vec4 m;
   uniform float T,Q;uniform vec3 M;out vec2 vT;out vec3 vN,vC;out float vF,vL,vB;
@@ -88,7 +87,7 @@
   };
 
   let intro = 0, swap = 0, goal = 0, two = null, ready = false, seen = true, lost = false;
-  let push = 0, want = 0, spot = null, aim = [0, 0], frame = 0, before = 0, painted = 0, idle = 0;
+  let push = 0, want = 0, spot = null, aim = [0, 0], frame = 0, before = 0, painted = 0;
   const draw = () => {
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -105,11 +104,10 @@
     if (spot) spot = spot.map((v, i) => v + (aim[i] - v) * (1 - Math.exp(-dt * 14)));
     const busy = intro < INTRO || swap !== goal || want || push > .004;
     if (busy) {
-      idle = 0; draw(); arch.classList.add('live');
+      draw(); arch.classList.add('live');
       if (now - painted > 80) { painted = now; mirror(); }
     } else {
       if (arch.classList.contains('live')) { push = 0; spot = null; draw(); show(); }
-      if (ready && (idle += dt) > STAY) change();
     }
     frame = requestAnimationFrame(loop);
   };

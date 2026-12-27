@@ -10,6 +10,7 @@
     const base = parseFloat(getComputedStyle(scene).getPropertyValue('--base')) / 100, r = rise();
     const fill = 1 - (1 - base) * ease(clamp((t - .15) / 1.7));
     scene.style.setProperty('--fade', clamp(1 - r * 2.6) * clamp((t - 1) / .7));
+    scene.style.setProperty('--dim', clamp(r * 2.4)); scene.style.setProperty('--role', clamp((.72 - r) * 6));
     scene.style.setProperty('--pic', clamp(1 - r * 5));
     $('.scene .below').style.visibility = r > .4 ? 'hidden' : '';
     return { y: fill * (1 - r) - r * .02, k: clamp(r * 1.9), g: clamp(r * 1.2 - .1) };
