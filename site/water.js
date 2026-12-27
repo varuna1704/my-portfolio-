@@ -8,7 +8,13 @@ function Water(box, level) {
   let state = level(0);
   const place = () => { water.style.top = state.y * 100 + '%'; };
   place();
-  if (!gl) { addEventListener('scroll', () => { state = level(1e9); place(); }, { passive: true }); return; }
+  /* No WebGL: show plain coloured water that still rises on scroll. */
+  const flat = () => {
+    canvas.remove();
+    const set = () => { state = level(1e9); place(); };
+    set(); addEventListener('scroll', set, { passive: true }); addEventListener('resize', set);
+  };
+  if (!gl) return flat();
 
   const vert = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const frag = `precision highp float;
@@ -47,9 +53,13 @@ function Water(box, level) {
   }`;
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram();
-  gl.attachShader(prog, make(gl.VERTEX_SHADER, vert));
-  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, frag));
-  gl.linkProgram(prog); gl.useProgram(prog);
+  try {
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, vert));
+    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('Water could not start');
+  } catch { return flat(); }
+  gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
