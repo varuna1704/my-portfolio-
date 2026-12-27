@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .arch.held{cursor:grabbing}
 .niche{position:absolute;inset:0;border-radius:50vw 50vw 0 0;overflow:hidden;background:linear-gradient(160deg,#dbe8f0,#b3cddb)}
 .shade,.me{position:absolute;left:-3.5%;bottom:-6.5%;width:107%;height:auto;aspect-ratio:1020/1310;max-width:none}
-.shade{background:url(varuna-shade.webp) center/100% 100%;opacity:.42;transform:translate(var(--sx,-4%),var(--sy,2%)) scale(1.03)}
+.shade{background:url(varuna-shade.webp) center/100% 100%;opacity:.34;transform:translate(var(--sx,-4%),var(--sy,2%)) scale(1.03)}
 .scene .arch .turn{inset:auto;left:-31.4%;bottom:-17.14%;width:171.2%;height:auto;aspect-ratio:1632/1440}
 .arch.live .me{visibility:hidden}
 .water,.scene canvas,.shore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
