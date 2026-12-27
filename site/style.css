@@ -218,3 +218,11 @@ dialog .acts{--fill:var(--deep);--over:#fff;margin-bottom:38px}
 .sub .duo img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:6px;margin-bottom:20px}.sub .duo h3{font-size:30px;margin-bottom:10px}
 .sub .list a.t{font:clamp(24px,2.6vw,34px)/1.2 var(--display)}.sub .list li{padding:26px 0;max-width:none}.sub .list ul{max-width:none}.sub .list p{margin-top:8px}
 .sub .end{margin-top:96px;background:var(--mist);padding-block:56px}.sub .end h2{font-size:clamp(28px,3.4vw,46px)}
+.sub .bar-top nav{flex-wrap:wrap;gap:0 22px}
+/* résumé page */
+.cv .ct{margin-top:18px}.cv .ct a{margin-right:22px;display:inline-block;padding:6px 0}
+.cv section{padding-top:52px;max-width:56em}.cv section p,.cv section ul{max-width:none}
+.cv section p+p{margin-top:8px}.cv section li{border:0;padding:0;margin:8px 0 0 20px;list-style:disc}
+.cv .en{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.cv h2+.en{margin-top:0}.cv .en h3{font-size:24px}.cv .en span{color:var(--soft)}.cv .sep{margin:0 6px;color:var(--soft)}
+.cv .en+ul{margin-top:6px}.cv section li a{overflow-wrap:anywhere}
