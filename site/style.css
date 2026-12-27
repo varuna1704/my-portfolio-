@@ -46,13 +46,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene .above .wrap{height:100%;position:relative}
 .scene h1{position:absolute;z-index:1;left:clamp(20px,4.5vw,64px);bottom:-.13em;font-size:clamp(64px,13.4vw,206px);line-height:.88;letter-spacing:-.035em;color:var(--deep)}
 .scene h1 span{display:block}
-.arch{position:absolute;right:clamp(20px,4.5vw,64px);bottom:0;height:min(77%,590px,52vw);aspect-ratio:.86;opacity:var(--pic,1);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.arch.held{cursor:grabbing}
+.arch{position:absolute;right:clamp(20px,4.5vw,64px);bottom:0;height:min(77%,590px,52vw);aspect-ratio:.86;opacity:var(--pic,1)}
 .niche{position:absolute;inset:0;border-radius:50vw 50vw 0 0;overflow:hidden;background:linear-gradient(160deg,#dbe8f0,#b3cddb)}
 .shade,.me{position:absolute;left:-3.5%;bottom:-6.5%;width:107%;height:auto;aspect-ratio:1020/1310;max-width:none}
-.shade{background:url(varuna-shade.webp) center/100% 100%;opacity:.34;transform:translate(var(--sx,-4%),var(--sy,2%)) scale(1.03)}
-.scene .arch .turn{inset:auto;left:-31.4%;bottom:-17.14%;width:171.2%;height:auto;aspect-ratio:1632/1440}
-.arch.live .me{visibility:hidden}
+.shade{background:url(varuna-shade.webp) center/100% 100%;opacity:.34;transform:translate(3%,2%) scale(1.03);transition:opacity .9s}
+.scene .arch .turn{inset:auto;left:-31.4%;bottom:-17.14%;width:171.2%;height:auto;aspect-ratio:1632/1740}
+.turn{pointer-events:none;opacity:0}
+.arch.live .turn{opacity:1}
+.arch.shown .turn{transition:opacity .35s .12s}
+/* the photo waits for its cubes; if they never come it appears by itself */
+.js .arch:not(.shown) .me{opacity:0;animation:late 0s 7s forwards}
+.arch.live .me{animation:none!important}
+.js .arch:not(.shown) .shade{opacity:0}
+@keyframes late{to{opacity:1}}
 .water,.scene canvas,.shore canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .water{top:var(--level,70%);height:auto;margin-top:4px;background:linear-gradient(#2c7476,var(--deep) 60%)}
 .scene .below{background:linear-gradient(#0b3b4100,#0b3b41a6 42%);position:absolute;inset:var(--base) 0 0;color:#fff;display:flex;align-items:flex-end;padding-bottom:clamp(22px,5.5vh,56px);opacity:var(--fade,1)}

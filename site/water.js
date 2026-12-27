@@ -90,7 +90,7 @@ function Water(box, level) {
         if (!img.complete || !img.naturalWidth) continue;
         x.save(); x.beginPath(); x.moveTo(l, y + r.height); x.lineTo(l, y + r.width / 2);
         x.arc(l + r.width / 2, y + r.width / 2, r.width / 2, Math.PI, 0); x.lineTo(l + r.width, y + r.height); x.fillStyle = '#c4d8e4'; x.fill(); x.restore();
-        const live = el.classList.contains('live') && el.querySelector('.turn'), pic = live || img, p = pic.getBoundingClientRect(); x.drawImage(pic, p.left - b.left, p.top - b.top, p.width, p.height);
+        const live = el.classList.contains('live') && el.querySelector('.turn'), pic = live || img, p = pic.getBoundingClientRect(); if (live || el.classList.contains('shown')) x.drawImage(pic, p.left - b.left, p.top - b.top, p.width, p.height);
       } else {
         const s = getComputedStyle(el), size = parseFloat(s.fontSize);
         x.font = `${size}px ${s.fontFamily}`; x.fillStyle = s.color; if ('letterSpacing' in x) x.letterSpacing = s.letterSpacing;

@@ -1,112 +1,90 @@
-/* 3D portrait of Varuna: her own photo, laid over a relief measured from her face and figure.
-   It turns with the pointer, a drag or the tilt of a phone, only as far as the photo stays true.
-   The plain photo stays in place if WebGL is missing or the visitor prefers less motion. */
+/* The portrait arrives as small cubes that rise out of the water, tumble into place and
+   become the photo. One photo, shown whole at the end; click it to see it again.
+   Without WebGL, or when the visitor prefers less motion, the photo is simply there. */
 (() => {
-  const arch = document.querySelector('.arch'), img = arch && arch.querySelector('.me');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!img || calm.matches) return;
+  const arch = document.querySelector('.arch'), img = arch && arch.querySelector('.me'), scene = arch && arch.closest('.scene');
+  if (!img) return;
+  const mirror = () => scene && scene.dispatchEvent(new Event('turned'));
+  const show = () => { arch.classList.remove('live'); arch.classList.add('shown'); mirror(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
   const canvas = document.createElement('canvas'); canvas.className = 'turn'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
-  if (!gl) return;
+  if (!gl) return show();
 
-  const COLS = 171, ROWS = 219, PW = 1020, PH = 1310;
+  const PW = 1020, PH = 1310, S = 22, COLS = Math.ceil(PW / S), ROWS = Math.ceil(PH / S), TIME = 3.1;
   const vert = `#version 300 es
-  layout(location=0) in vec2 t;layout(location=1) in float z;layout(location=2) in vec3 n;
-  uniform vec2 T,V;out vec3 vN,vO;out vec2 vT;
-  vec3 turn(vec3 a){float c=cos(T.x),s=sin(T.x);a=vec3(a.x*c+a.z*s,a.y,a.z*c-a.x*s);c=cos(T.y);s=sin(T.y);return vec3(a.x,a.y*c-a.z*s,a.z*c+a.y*s);}
+  layout(location=0) in vec3 a;layout(location=1) in vec3 n;layout(location=2) in vec4 c;layout(location=3) in vec4 r;layout(location=4) in vec3 k;
+  uniform float T;out vec2 vT;out vec3 vN,vC;out float vF,vL;
+  mat3 spin(vec3 w){vec3 s=sin(w),q=cos(w);return mat3(q.y,0.,-s.y,0.,1.,0.,s.y,0.,q.y)*mat3(1.,0.,0.,0.,q.x,s.x,0.,-s.x,q.x)*mat3(q.z,s.z,0.,-s.z,q.z,0.,0.,0.,1.);}
   void main(){
-    /* photo pixels, measured from the middle of the figure; the turn is about the neck */
-    vec3 p=vec3(t.x*1020.-550.,708.-t.y*1310.,z);
-    vec3 q=turn(p-vec3(20.,0.,40.))+vec3(20.,0.,40.);
-    vN=turn(n); vO=n; vT=t;
-    float w=(1.-(q.z)/4200.)*(1./(1.-z/4200.));
-    gl_Position=vec4(q.xy/V.x*vec2(1.,1.13333),-q.z/2000.*w,w);
+    /* c: place in the photo and starting place; r: random; lower rows settle first */
+    float t=clamp((T-c.w)/1.35,0.,1.), e=1.-pow(1.-t,3.2), left=1.-e;
+    vec3 home=vec3(c.xy,-${S / 2}.), from=vec3(c.x*1.15+(r.x-.5)*760.,-760.-r.y*260.,(r.z-.35)*620.);
+    vec3 p=mix(from,home,e);
+    float w=left*(3.+r.w*4.); p.x+=sin(w+r.x*6.3)*left*230.; p.y+=sin(t*3.14159)*(90.+r.y*190.); p.z+=sin(t*3.14159)*(r.z-.2)*420.;
+    mat3 m=spin((r.xyz-.5)*vec3(11.,13.,9.)*left);
+    float size=mix(.30+.45*r.w,1.,smoothstep(.35,1.,e))*smoothstep(0.,.10,t);
+    vec3 q=p+m*(a*${S}.*1.012*size);
+    vN=m*n; vF=n.z>.5?1.:0.; vC=k; vL=left;
+    vec2 g=c.xy+vec2(550.,-708.)+a.xy*${S}.*1.012; vT=vec2(g.x/${PW}.,-g.y/${PH}.);
+    float d=1.-q.z/2600.; gl_Position=vec4(q.x/816.,(q.y-150.)/870.,-q.z/2000.*d,d);
   }`;
   const frag = `#version 300 es
-  precision highp float;in vec3 vN,vO;in vec2 vT;uniform sampler2D S;out vec4 o;
-  float light(vec3 n){return .58+.46*max(dot(n,normalize(vec3(-.5,.45,.75))),0.)+.10*max(dot(n,normalize(vec3(.85,.1,.4))),0.);}
+  precision highp float;in vec2 vT;in vec3 vN,vC;in float vF,vL;uniform sampler2D P;out vec4 o;
   void main(){
-    vec4 c=texture(S,vT); if(c.a<.01)discard;
-    float k=clamp(light(normalize(vN))/light(normalize(vO)),.80,1.16);
-    o=vec4(min(c.rgb*k,vec3(c.a)),c.a);
+    vec3 n=normalize(vN); float l=.55+.55*max(dot(n,normalize(vec3(-.4,.6,.7))),0.);
+    vec4 c=vec4(vC,1.);
+    if(vF>.5){vec4 t=texture(P,vT); float loose=smoothstep(.02,.22,vL); c=vec4(mix(t.rgb,vC*max(t.a,loose),loose*.35),max(t.a,loose)); c.rgb+=vC*(c.a-t.a)*step(.001,c.a-t.a)*(1.-loose*.35);}
+    c.rgb*=mix(1.,l,smoothstep(0.,.12,vL));
+    if(vF<.5)c*=smoothstep(.015,.10,vL); /* sides melt away as a cube lands */
+    if(c.a<.02)discard; o=vec4(min(c.rgb,vec3(c.a)),c.a);
   }`;
-  const make = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s)); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, make(gl.VERTEX_SHADER, vert)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, frag)); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-  gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const uT = gl.getUniformLocation(prog, 'T'), uV = gl.getUniformLocation(prog, 'V');
+  const make = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(h)); return h; };
+  const prog = gl.createProgram(); gl.attachShader(prog, make(gl.VERTEX_SHADER, vert)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, frag)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return show();
+  gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const uT = gl.getUniformLocation(prog, 'T');
 
-  let count = 0, seen = false, frame = 0, before = 0, touched = -1e9, born = 0, hold = null, home = null;
-  const MOST = .24, MID = .035; /* radians: about 16 degrees one way and 12 the other */
-  let aim = [0, 0], now = [0, 0], rest = 0, shown = 9, painted = 0;
-  const scene = arch.closest('.scene');
-  const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
-  const look = (x, y) => { aim = [MID + clamp(x) * MOST, clamp(y) * .07]; touched = performance.now(); };
-  /* The canvas shows 1632 by 1440 photo pixels, centred on the figure. */
-  const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
-    if (!w || !h) return;
-    canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); draw();
-  };
-  const draw = () => {
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(uT, now[0], now[1]); gl.uniform2f(uV, 816, 0);
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-    const t = performance.now(); if (scene && Math.abs(now[0] - shown) > .02 && t - painted > 90) { shown = now[0]; painted = t; scene.dispatchEvent(new Event('turned')); }
-    const s = Math.sin(now[0]); arch.style.setProperty('--sx', (-s * 13).toFixed(2) + '%'); arch.style.setProperty('--sy', (2 + now[1] * 12).toFixed(2) + '%');
-  };
-  const loop = t => {
-    frame = 0; if (!seen || document.hidden || calm.matches) return;
-    const dt = Math.min(.05, (t - before) / 1000 || .016); before = t; born += dt;
-    if (!hold && performance.now() > rest) {
-      const own = performance.now() - touched > 2600;
-      const to = own ? [MID + Math.sin(born / 1.7) * MOST * .85, Math.sin(born / 2.7) * .03] : aim, k = 1 - Math.exp(-dt * (own ? 2 : 5));
-      now = now.map((v, i) => v + (to[i] - v) * k);
+  let count = 0, from = 0, frame = 0, painted = 0;
+  const build = () => {
+    /* one cube for every small square that holds some of the photo, coloured from it */
+    const s = document.createElement('canvas'); s.width = COLS; s.height = ROWS;
+    const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, PW / S, PH / S);
+    const px = x.getImageData(0, 0, COLS, ROWS).data, v = [];
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const o = (j * COLS + i) * 4; if (px[o + 3] < 10) continue;
+      const q = Math.random, wait = .1 + (1 - j / ROWS) * 1.05 + q() * .5;
+      v.push((i + .5) * S - 550, 708 - (j + .5) * S, 0, wait, q(), q(), q(), q(), px[o] / 255, px[o + 1] / 255, px[o + 2] / 255);
     }
-    draw(); frame = requestAnimationFrame(loop);
-  };
-  const wake = () => { if (!frame) frame = requestAnimationFrame(loop); };
-
-  const begin = (data, pic) => {
-    const z = new Int16Array(data), n = COLS * ROWS, v = new Float32Array(n * 6), ix = [];
-    const at = (x, y) => z[Math.max(0, Math.min(ROWS - 1, y)) * COLS + Math.max(0, Math.min(COLS - 1, x))] / 32, sx = PW / (COLS - 1), sy = PH / (ROWS - 1);
-    for (let y = 0, i = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++, i += 6) {
-      const dx = (at(x + 2, y) - at(x - 2, y)) / (4 * sx), dy = (at(x, y + 2) - at(x, y - 2)) / (4 * sy), l = Math.hypot(dx, dy, 1);
-      v.set([x / (COLS - 1), y / (ROWS - 1), at(x, y), -dx / l, dy / l, 1 / l], i);
-      if (x < COLS - 1 && y < ROWS - 1) { const a = y * COLS + x, b = a + COLS; ix.push(a, b, a + 1, a + 1, b, b + 1); }
-    }
-    count = ix.length;
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
-    [[2, 0], [1, 8], [3, 12]].forEach(([c, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, 24, o); });
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D);
+    count = v.length / 11;
+    const f = [], quad = (n, a, b) => { for (const [s1, t1] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) f.push(...n.map((m, i) => (m + a[i] * s1 + b[i] * t1) / 2), ...n); };
+    quad([0, 0, 1], [1, 0, 0], [0, 1, 0]); quad([0, 0, -1], [-1, 0, 0], [0, 1, 0]); quad([1, 0, 0], [0, 0, -1], [0, 1, 0]); quad([-1, 0, 0], [0, 0, 1], [0, 1, 0]); quad([0, 1, 0], [1, 0, 0], [0, 0, -1]); quad([0, -1, 0], [1, 0, 0], [0, 0, 1]);
+    const at = (i, n, st, off, each) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, st, off); gl.vertexAttribDivisor(i, each); };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW); at(0, 3, 24, 0, 0); at(1, 3, 24, 12, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); at(2, 4, 44, 0, 1); at(3, 4, 44, 16, 1); at(4, 3, 44, 32, 1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-    img.after(canvas); size(); arch.classList.add('live');
-    new ResizeObserver(size).observe(canvas);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(arch);
-    document.addEventListener('visibilitychange', wake);
-    canvas.addEventListener('webglcontextlost', () => { arch.classList.remove('live'); seen = false; });
-    addEventListener('pointermove', e => {
-      if (hold) {
-        const t = performance.now(), dx = (e.clientX - hold.x) / arch.clientWidth * .9; now[0] = clamp(now[0] + dx, MID - MOST, MID + MOST); now[1] = clamp(now[1] + (e.clientY - hold.y) / arch.clientHeight * (e.pointerType === 'touch' ? 0 : .8), -.09, .09); hold = { x: e.clientX, y: e.clientY, t };
-      } else if (seen && e.pointerType !== 'touch' && performance.now() > rest) {
-        const b = arch.getBoundingClientRect(); look((e.clientX - b.left - b.width / 2) / (innerWidth * .45), (e.clientY - b.top - b.height * .35) / (innerHeight * .6));
-      }
-    }, { passive: true });
-    arch.addEventListener('pointerdown', e => { hold = { x: e.clientX, y: e.clientY, t: performance.now() };  arch.classList.add('held'); try { arch.setPointerCapture(e.pointerId); } catch {} });
-    arch.addEventListener('mousedown', e => e.preventDefault()); /* no text selection while turning */
-    arch.addEventListener('dragstart', e => e.preventDefault());
-    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (!hold) return; aim = [now[0], 0]; hold = null; touched = performance.now(); rest = touched + 1200; arch.classList.remove('held'); });
-    if ('DeviceOrientationEvent' in window && !DeviceOrientationEvent.requestPermission && matchMedia('(pointer: coarse)').matches) addEventListener('deviceorientation', e => {
-      if (e.gamma === null || hold) return;
-      if (!home) home = [e.gamma, e.beta];
-      const x = e.gamma - home[0], y = e.beta - home[1]; home[0] += x * .01; home[1] += y * .01;
-      if (Math.abs(x) + Math.abs(y) > 4) look(x / 20, y / 30);
-    });
-    arch.view = (a, b = 0) => { seen = false; now = [a, b]; draw(); };
   };
-  fetch(img.dataset.relief).then(r => { if (!r.ok) throw 0; return Promise.all([r.arrayBuffer(), img.decode()]); }).then(([d]) => begin(d, img)).catch(() => {});
+  const draw = t => {
+    const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(uT, t); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
+  };
+  const loop = now => {
+    const t = (now - from) / 1000; frame = 0; draw(t);
+    if (t > TIME) return show();
+    if (now - painted > 80) { painted = now; mirror(); }
+    frame = requestAnimationFrame(loop);
+  };
+  const play = () => { if (frame) return; from = performance.now() - 380; arch.classList.remove('shown'); arch.classList.add('live'); frame = requestAnimationFrame(loop); };
+  canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); frame = 1; show(); });
+  img.decode().then(() => {
+    build(); img.after(canvas);
+    arch.addEventListener('click', play);
+    if (scrollY > innerHeight * .6) show(); else play();
+    arch.at = t => { cancelAnimationFrame(frame); frame = 1; arch.classList.remove('shown'); arch.classList.add('live'); draw(t); };
+  }).catch(show);
 })();
